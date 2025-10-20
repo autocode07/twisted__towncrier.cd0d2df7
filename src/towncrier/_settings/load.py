@@ -197,8 +197,7 @@ def parse_toml(base_path: str, config: Mapping[str, Any]) -> Config:
     # Process 'section'.
     sections = {}
     if "section" in config:
-        for x in config["section"]:
-            sections[x.get("name", "")] = x["path"]
+        pass
     else:
         sections[""] = ""
     parsed_data["sections"] = sections
