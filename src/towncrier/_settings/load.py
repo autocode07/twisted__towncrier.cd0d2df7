@@ -64,9 +64,8 @@ class ConfigError(ClickException):
         super().__init__(*args)
 
 
-def load_config_from_options(
-    directory: str | None, config_path: str | None
-) -> tuple[str, Config]:
+def load_config_from_options(directory: (str | None), config_path: (str | None)
+    ) ->tuple[str, Config]:
     """
     Load the configuration from a given directory or specific configuration file.
 
@@ -75,23 +74,14 @@ def load_config_from_options(
 
     Returns a tuple of the base directory and the parsed Config instance.
     """
-    if config_path is None:
-        return traverse_for_config(directory)
-
-    config_path = os.path.abspath(config_path)
-
-    # When a directory is provided (in addition to the config file), use it as the base
-    # directory. Otherwise use the directory containing the config file.
-    if directory is not None:
-        base_directory = os.path.abspath(directory)
+    if config_path is not None:
+        # If a specific config file is provided, use it directly
+        config_directory = os.path.dirname(os.path.abspath(config_path))
+        config = load_config_from_file(config_directory, config_path)
+        return config_directory, config
     else:
-        base_directory = os.path.dirname(config_path)
-
-    if not os.path.isfile(config_path):
-        raise ConfigError(f"Configuration file '{config_path}' not found.")
-    config = load_config_from_file(base_directory, config_path)
-
-    return base_directory, config
+        # If no specific config file is provided, traverse to find one
+        return traverse_for_config(directory)
 
 
 def traverse_for_config(path: str | None) -> tuple[str, Config]:
